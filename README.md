@@ -4,7 +4,7 @@
 
 Can a single camera tell a drone what's in front of it? Before my QMIND team relied on
 [Depth Anything V2](https://huggingface.co/depth-anything) for obstacle avoidance on our quadcopter, I wanted to find
-where it breaks. I compared the **Small, Base and Large** models on photos chosen to make them fail, then ran the model
+where it breaks. I compared the **Small, Base and Large** models on photos chosen to make them fail (thin structures, glass and mirrors), then ran the model
 over handheld video with drone-like motion.
 
 In every depth map, **brighter means closer**.
@@ -34,8 +34,16 @@ depth maps would treat a glass wall as open space.
 
 ![Glass windows: Small, Base and Large compared](images/windows_comparison.png)
 
+### 4. Mirrors look like open space too
+The same failure as glass, from a different cause. Instead of treating the mirror as a flat surface on the wall, all three
+models look *into* the reflection and place the reflected room far behind the wall. Base and Large even estimate depth
+for the reflected chair and desk, while Small blurs the inside into a smooth gradient. A drone relying on these depth
+maps would treat a mirror as an opening it could fly into.
+
+![Mirror: Small, Base and Large compared](images/mirror_comparison.png)
+
 ### Why this matters
-These are exactly the obstacles a camera-only drone is most likely to hit: wires, railings, branches and glass.
+These are exactly the obstacles a camera-only drone is most likely to hit: wires, railings, branches, glass and mirrors.
 They also matter because my team is distilling a small version of this model to run onboard an NVIDIA Jetson Nano, and
 the results show smaller models losing detail that the larger ones keep.
 
@@ -68,6 +76,6 @@ correctly ignored and never appears as an obstacle, which matters for a drone fl
 
 Open the notebook in Colab with the badge above and use a GPU runtime (Runtime → Change runtime type → GPU).
 Upload your own photos and clips with the file names the notebook expects (`car.jpg`, `rails.jpg`, `bush.jpg`,
-`windows.jpg`, `clip.MOV`, `clip2.MOV`), or edit the names in the cells.
+`windows.jpg`, `mirror.jpg`, `clip.MOV`, `clip2.MOV`), or edit the names in the cells.
 
 **Built with:** Python, Hugging Face Transformers, PyTorch (via the pipeline), Matplotlib, Pillow, FFmpeg, Google Colab
